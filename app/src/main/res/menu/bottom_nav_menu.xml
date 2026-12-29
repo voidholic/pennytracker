@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_nav_home"
+        android:title="Dashboard" />
+
+    <item
+        android:id="@+id/nav_statistics"
+        android:icon="@drawable/ic_nav_chart"
+        android:title="Estadisticas" />
+
+    <item
+        android:id="@+id/nav_budgets"
+        android:icon="@drawable/ic_nav_budget"
+        android:title="Presupuestos" />
+
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@drawable/ic_nav_settings"
+        android:title="Configuracion" />
+</menu>

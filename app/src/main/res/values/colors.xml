@@ -1,0 +1,19 @@
+<resources>
+    <color name="colorBackground">#000000</color>
+    <color name="colorBackgroundEnd">#000000</color>
+    <color name="colorSurface">#141824</color>
+    <color name="colorSurfaceSoft">#1B2030</color>
+    <color name="colorSurfaceAccent">#34495E</color>
+    <color name="colorStroke">#34495E</color>
+    <color name="colorNav">#11141D</color>
+    <color name="colorPrimary">#34495E</color>
+    <color name="colorPrimaryDark">#34495E</color>
+    <color name="colorPrimarySoft">#34495E</color>
+    <color name="colorAccentPink">#34495E</color>
+    <color name="colorAccentCyan">#34495E</color>
+    <color name="colorAccentAmber">#F59E0B</color>
+    <color name="colorIncome">#2ECC71</color>
+    <color name="colorExpense">#E74C3C</color>
+    <color name="colorText">#FFFFFF</color>
+    <color name="colorTextSub">#FFFFFF</color>
+</resources>

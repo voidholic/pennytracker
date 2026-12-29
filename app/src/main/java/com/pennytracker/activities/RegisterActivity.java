@@ -1,0 +1,101 @@
+package com.pennytracker.activities;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.pennytracker.R;
+import com.pennytracker.database.CategoriaDAO;
+import com.pennytracker.database.UsuarioDAO;
+import com.pennytracker.models.Usuario;
+import com.pennytracker.utils.SessionManager;
+
+import java.util.Locale;
+
+public class RegisterActivity extends AppCompatActivity {
+
+    private EditText etNombre;
+    private EditText etApellido;
+    private EditText etEdad;
+    private EditText etEmail;
+    private EditText etPassword;
+    private UsuarioDAO usuarioDAO;
+    private CategoriaDAO categoriaDAO;
+    private SessionManager sessionManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_register);
+
+        usuarioDAO = new UsuarioDAO(this);
+        categoriaDAO = new CategoriaDAO(this);
+        sessionManager = new SessionManager(this);
+
+        etNombre = findViewById(R.id.etNombre);
+        etApellido = findViewById(R.id.etApellido);
+        etEdad = findViewById(R.id.etEdad);
+        etEmail = findViewById(R.id.etEmail);
+        etPassword = findViewById(R.id.etPassword);
+        Button btnRegister = findViewById(R.id.btnRegister);
+        TextView tvGoLogin = findViewById(R.id.tvGoLogin);
+
+        btnRegister.setOnClickListener(v -> register());
+        tvGoLogin.setOnClickListener(v -> finish());
+    }
+
+    private void register() {
+        String nombre = etNombre.getText().toString().trim();
+        String apellido = etApellido.getText().toString().trim();
+        String edadText = etEdad.getText().toString().trim();
+        String email = etEmail.getText().toString().trim().toLowerCase(Locale.US);
+        String password = etPassword.getText().toString().trim();
+
+        if (nombre.isEmpty() || apellido.isEmpty() || edadText.isEmpty()
+                || email.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int edad;
+        try {
+            edad = Integer.parseInt(edadText);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Ingresa una edad válida", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (usuarioDAO.emailExiste(email)) {
+            Toast.makeText(this, "Ese email ya está registrado", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Usuario usuario = new Usuario(nombre, apellido, email, password, edad);
+        long userId = usuarioDAO.insert(usuario);
+        if (userId == -1) {
+            Toast.makeText(this, "No se pudo registrar el usuario", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        categoriaDAO.insertDefaults((int) userId);
+        Usuario usuarioRegistrado = usuarioDAO.login(email, password);
+        if (usuarioRegistrado == null) {
+            Toast.makeText(this, "Usuario creado, pero no se pudo iniciar sesion", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        sessionManager.saveSession((int) userId);
+        openDashboard();
+    }
+
+    private void openDashboard() {
+        Intent intent = new Intent(this, DashboardActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+    }
+}
