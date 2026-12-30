@@ -19,7 +19,11 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class PasswordHasher {
 
-    static final int ITERATIONS = 600_000;
+    /**
+     * Chosen to keep a login typically under one second of hashing (see the README).
+     * Each hash stores its own count, so hashes made with another value keep working.
+     */
+    static final int ITERATIONS = 500_000;
 
     private static final String ALGORITHM = "HmacSHA256";
     private static final String PREFIX = "pbkdf2_sha256";

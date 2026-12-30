@@ -44,7 +44,9 @@ Activities  ──►  DAOs  ──►  DatabaseHelper (SQLiteOpenHelper)  ─�
 | `models` | `Usuario` (user), `Transaccion` (transaction), `Categoria` (category), `Objetivo` (goal), `Presupuesto` (budget) |
 | `utils` | `SessionManager`, `PasswordHasher`, `DatePeriod` |
 
-**Password storage.** Passwords are hashed with PBKDF2-HMAC-SHA256, using 600,000 iterations and a random salt per user. PBKDF2 is implemented on top of `Mac`, which is native on Android and about 1.75 times faster than the platform's Java-based `SecretKeyFactory`; tests check it against the RFC 7914 vectors and `SecretKeyFactory` itself. Accounts created by older versions, which stored plain text, are migrated on their next successful login. Android backups are disabled so the database stays on the device.
+**Password storage.** Passwords are hashed with PBKDF2-HMAC-SHA256, using 500,000 iterations and a random salt per user. PBKDF2 is implemented on top of `Mac`, which is native on Android and about 1.75 times faster than the platform's Java-based `SecretKeyFactory`; tests check it against the RFC 7914 vectors and `SecretKeyFactory` itself. Accounts created by older versions, which stored plain text, are migrated on their next successful login. Android backups are disabled so the database stays on the device.
+
+**Why 500,000 iterations.** OWASP recommends 600,000 for this algorithm. On an idle API 37 emulator that took 1.04 to 1.15 s per login, and 500,000 took 0.91 to 0.94 s, so the count was lowered to keep the wait under a second. When the host machine slowed down, both ran about 1.4 times slower. Each hash stores its own count, so older hashes keep working and the count can be raised later.
 
 ## Tech stack
 
@@ -66,6 +68,15 @@ cd pennytracker
 ./gradlew assembleDebug               # APK in app/build/outputs/apk/debug/
 ./gradlew testDebugUnitTest           # unit tests
 ./gradlew connectedDebugAndroidTest   # device tests (needs an emulator or phone)
+```
+
+To measure password hashing on an idle device, install both debug APKs and run:
+
+```bash
+./gradlew installDebug installDebugAndroidTest
+adb shell am instrument -w -r -e benchmark true \
+  -e class com.pennytracker.utils.PasswordHasherBenchmark \
+  com.pennytracker.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 On Windows, use `gradlew.bat`. Gradle runs on Java 21 and downloads it if it is not installed.

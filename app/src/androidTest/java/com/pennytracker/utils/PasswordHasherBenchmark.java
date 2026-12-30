@@ -39,6 +39,11 @@ public class PasswordHasherBenchmark {
     }
 
     @Test
+    public void deriveConfigured() throws Exception {
+        compare(PasswordHasher.ITERATIONS);
+    }
+
+    @Test
     public void derive600k() throws Exception {
         compare(600_000);
     }

@@ -91,6 +91,14 @@ public class PasswordHasherTest {
         assertTrue(PasswordHasher.needsRehash(PasswordHasher.hash(PASSWORD, 1000)));
     }
 
+    @Test
+    public void hashWithMoreIterationsStillWorksAndIsKept() {
+        String stored = PasswordHasher.hash(PASSWORD, 600_000);
+
+        assertTrue(PasswordHasher.verify(PASSWORD, stored));
+        assertFalse(PasswordHasher.needsRehash(stored));
+    }
+
     private static byte[] utf8(String text) {
         return text.getBytes(StandardCharsets.UTF_8);
     }
