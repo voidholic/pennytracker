@@ -375,23 +375,9 @@ public class StatisticsActivity extends AppCompatActivity {
         clearTime(base);
 
         if ("anio".equals(currentFilter)) {
-            Calendar now = Calendar.getInstance();
-            Calendar start = Calendar.getInstance();
-            start.clear();
-            start.set(Calendar.YEAR, base.get(Calendar.YEAR));
-            int endMonth = base.get(Calendar.YEAR) == now.get(Calendar.YEAR)
-                    ? now.get(Calendar.MONTH)
-                    : Calendar.DECEMBER;
-            start.set(Calendar.MONTH, endMonth);
-            start.set(Calendar.DAY_OF_MONTH, 1);
-            clearTime(start);
-            start.add(Calendar.MONTH, -5);
-
-            for (int i = 0; i < 6; i++) {
-                Calendar bucketStart = (Calendar) start.clone();
-                bucketStart.add(Calendar.MONTH, i);
-                Calendar bucketEnd = (Calendar) bucketStart.clone();
-                bucketEnd.add(Calendar.MONTH, 1);
+            for (DatePeriod month : DatePeriod.monthsOf(base.get(Calendar.YEAR))) {
+                Calendar bucketStart = toCalendar(month.getStart());
+                Calendar bucketEnd = toCalendar(month.getEnd().plusDays(1));
                 buckets.add(new ChartBucket(monthLabel(bucketStart), bucketStart, bucketEnd));
             }
         } else if ("semana".equals(currentFilter)) {
