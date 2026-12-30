@@ -15,7 +15,7 @@ public class PresupuestoDAO {
         db = new DatabaseHelper(ctx).getWritableDatabase();
     }
 
-    // GUARDAR o ACTUALIZAR lÃƒÆ’Ã‚Â­mite (si ya existe para ese mes/categorÃƒÆ’Ã‚Â­a, actualiza)
+    // GUARDAR o ACTUALIZAR límite (si ya existe para ese mes/categoría, actualiza)
     public void saveOrUpdate(Presupuesto b) {
         Cursor c = db.rawQuery(
                 "SELECT id FROM budgets WHERE user_id=? AND category_id=? AND mes=? AND anio=?",
