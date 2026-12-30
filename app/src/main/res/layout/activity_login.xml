@@ -60,12 +60,27 @@
                 android:textColor="@color/colorText"
                 android:textColorHint="@color/colorTextSub" />
 
-            <Button
-                android:id="@+id/btnLogin"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="20dp"
-                android:text="Ingresar" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp">
+
+                <Button
+                    android:id="@+id/btnLogin"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="Ingresar" />
+
+                <ProgressBar
+                    android:id="@+id/progressLogin"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Iniciando sesion"
+                    android:elevation="8dp"
+                    android:indeterminateTint="@color/colorText"
+                    android:visibility="gone" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tvGoRegister"

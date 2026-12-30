@@ -2,8 +2,10 @@ package com.pennytracker.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,6 +26,7 @@ public class RegisterActivity extends AppCompatActivity {
     // El hash de la contraseña es costoso: se calcula fuera del hilo principal
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private Button btnRegister;
+    private ProgressBar progressRegister;
     private EditText etNombre;
     private EditText etApellido;
     private EditText etEdad;
@@ -48,6 +51,7 @@ public class RegisterActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnRegister = findViewById(R.id.btnRegister);
+        progressRegister = findViewById(R.id.progressRegister);
         TextView tvGoLogin = findViewById(R.id.tvGoLogin);
 
         btnRegister.setOnClickListener(v -> register());
@@ -87,7 +91,7 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         Usuario usuario = new Usuario(nombre, apellido, email, password, edad);
-        btnRegister.setEnabled(false);
+        setLoading(true);
         executor.execute(() -> {
             long userId = usuarioDAO.insert(usuario);
             if (userId != -1) {
@@ -102,7 +106,7 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        btnRegister.setEnabled(true);
+        setLoading(false);
         if (userId == -1) {
             Toast.makeText(this, "No se pudo registrar el usuario", Toast.LENGTH_SHORT).show();
             return;
@@ -110,6 +114,13 @@ public class RegisterActivity extends AppCompatActivity {
 
         sessionManager.saveSession((int) userId);
         openDashboard();
+    }
+
+    // Bloquea el botón y muestra el progreso mientras se calcula el hash
+    private void setLoading(boolean loading) {
+        btnRegister.setEnabled(!loading);
+        btnRegister.setText(loading ? "" : "Registrarme");
+        progressRegister.setVisibility(loading ? View.VISIBLE : View.GONE);
     }
 
     private void openDashboard() {

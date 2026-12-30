@@ -2,8 +2,10 @@ package com.pennytracker.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -23,6 +25,7 @@ public class LoginActivity extends AppCompatActivity {
     // El hash de la contraseña es costoso: se calcula fuera del hilo principal
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private Button btnLogin;
+    private ProgressBar progressLogin;
     private EditText etEmail;
     private EditText etPassword;
     private UsuarioDAO usuarioDAO;
@@ -44,6 +47,7 @@ public class LoginActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
+        progressLogin = findViewById(R.id.progressLogin);
         TextView tvGoRegister = findViewById(R.id.tvGoRegister);
 
         btnLogin.setOnClickListener(v -> login());
@@ -66,7 +70,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        btnLogin.setEnabled(false);
+        setLoading(true);
         executor.execute(() -> {
             Usuario usuario = usuarioDAO.login(email, password);
             runOnUiThread(() -> onLoginResult(usuario));
@@ -78,7 +82,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        btnLogin.setEnabled(true);
+        setLoading(false);
         if (usuario == null) {
             Toast.makeText(this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
             return;
@@ -86,6 +90,13 @@ public class LoginActivity extends AppCompatActivity {
 
         sessionManager.saveSession(usuario.getId());
         openDashboard();
+    }
+
+    // Bloquea el botón y muestra el progreso mientras se calcula el hash
+    private void setLoading(boolean loading) {
+        btnLogin.setEnabled(!loading);
+        btnLogin.setText(loading ? "" : "Ingresar");
+        progressLogin.setVisibility(loading ? View.VISIBLE : View.GONE);
     }
 
     private void openDashboard() {
