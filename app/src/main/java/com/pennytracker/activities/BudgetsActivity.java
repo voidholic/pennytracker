@@ -310,6 +310,13 @@ public class BudgetsActivity extends AppCompatActivity {
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
         spCategory.setAdapter(adapter);
 
+        if (presupuesto != null) {
+            // La categoría identifica al presupuesto: al editar solo cambia el límite
+            spCategory.setSelection(Categoria.indexOfId(categories, presupuesto.getCategoryId()));
+            spCategory.setEnabled(false);
+            etLimit.setText(String.format(Locale.US, "%.2f", presupuesto.getLimite()));
+        }
+
         List<Categoria> finalCategories = categories;
         new AlertDialog.Builder(this)
                 .setView(view)
