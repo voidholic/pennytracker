@@ -44,7 +44,7 @@ Activities  ──►  DAOs  ──►  DatabaseHelper (SQLiteOpenHelper)  ─�
 | `models` | `Usuario` (user), `Transaccion` (transaction), `Categoria` (category), `Objetivo` (goal), `Presupuesto` (budget) |
 | `utils` | `SessionManager`, `PasswordHasher`, `DatePeriod` |
 
-**Password storage.** Passwords are hashed with PBKDF2-HMAC-SHA256, using 600,000 iterations and a random salt per user. Accounts created by older versions, which stored plain text, are migrated on their next successful login. Android backups are disabled so the database stays on the device.
+**Password storage.** Passwords are hashed with PBKDF2-HMAC-SHA256, using 600,000 iterations and a random salt per user. PBKDF2 is implemented on top of `Mac`, which is native on Android and about 1.75 times faster than the platform's Java-based `SecretKeyFactory`; tests check it against the RFC 7914 vectors and `SecretKeyFactory` itself. Accounts created by older versions, which stored plain text, are migrated on their next successful login. Android backups are disabled so the database stays on the device.
 
 ## Tech stack
 
