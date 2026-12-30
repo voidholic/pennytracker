@@ -44,10 +44,13 @@ import com.pennytracker.database.CategoriaDAO;
 import com.pennytracker.database.TransaccionDAO;
 import com.pennytracker.models.Categoria;
 import com.pennytracker.models.Transaccion;
+import com.pennytracker.utils.DatePeriod;
 import com.pennytracker.utils.SessionManager;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -392,11 +395,7 @@ public class StatisticsActivity extends AppCompatActivity {
                 buckets.add(new ChartBucket(monthLabel(bucketStart), bucketStart, bucketEnd));
             }
         } else if ("semana".equals(currentFilter)) {
-            Calendar start = (Calendar) base.clone();
-            start.setFirstDayOfWeek(Calendar.MONDAY);
-            start.setFirstDayOfWeek(Calendar.MONDAY);
-            start.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            clearTime(start);
+            Calendar start = toCalendar(DatePeriod.weekOf(toLocalDate(base)).getStart());
             for (int i = 0; i < 7; i++) {
                 Calendar bucketStart = (Calendar) start.clone();
                 bucketStart.add(Calendar.DAY_OF_MONTH, i);
@@ -477,6 +476,17 @@ public class StatisticsActivity extends AppCompatActivity {
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
+    }
+
+    private LocalDate toLocalDate(Calendar calendar) {
+        return calendar.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    }
+
+    private Calendar toCalendar(LocalDate date) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.clear();
+        calendar.set(date.getYear(), date.getMonthValue() - 1, date.getDayOfMonth());
+        return calendar;
     }
 
     private String monthLabel(Calendar calendar) {
@@ -643,11 +653,7 @@ public class StatisticsActivity extends AppCompatActivity {
         Calendar transactionDate = Calendar.getInstance();
         transactionDate.setTime(date);
         if ("semana".equals(currentFilter)) {
-            Calendar selectedWeek = (Calendar) base.clone();
-            selectedWeek.setFirstDayOfWeek(Calendar.MONDAY);
-            transactionDate.setFirstDayOfWeek(Calendar.MONDAY);
-            return transactionDate.get(Calendar.YEAR) == selectedWeek.get(Calendar.YEAR)
-                    && transactionDate.get(Calendar.WEEK_OF_YEAR) == selectedWeek.get(Calendar.WEEK_OF_YEAR);
+            return DatePeriod.weekOf(toLocalDate(base)).contains(toLocalDate(transactionDate));
         }
         if ("anio".equals(currentFilter)) return transactionDate.get(Calendar.YEAR) == base.get(Calendar.YEAR);
         return transactionDate.get(Calendar.YEAR) == base.get(Calendar.YEAR)
@@ -655,15 +661,8 @@ public class StatisticsActivity extends AppCompatActivity {
     }
     private String getSelectedPeriodLabel() {
         if ("semana".equals(currentFilter)) {
-            Calendar start = (Calendar) selectedPeriod.clone();
-            clearTime(start);
-            start.setFirstDayOfWeek(Calendar.MONDAY);
-            start.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            Calendar end = (Calendar) start.clone();
-            end.add(Calendar.DAY_OF_MONTH, 6);
-            return String.format(Locale.US, "%04d-%02d-%02d a %04d-%02d-%02d",
-                    start.get(Calendar.YEAR), start.get(Calendar.MONTH) + 1, start.get(Calendar.DAY_OF_MONTH),
-                    end.get(Calendar.YEAR), end.get(Calendar.MONTH) + 1, end.get(Calendar.DAY_OF_MONTH));
+            DatePeriod week = DatePeriod.weekOf(toLocalDate(selectedPeriod));
+            return week.getStart() + " a " + week.getEnd();
         }
         if ("anio".equals(currentFilter)) {
             return String.valueOf(selectedPeriod.get(Calendar.YEAR));
