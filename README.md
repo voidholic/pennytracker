@@ -77,4 +77,4 @@ On Windows, use `gradlew.bat`. Gradle runs on Java 21 and downloads it if it is 
 
 ## Author
 
-Built by Efraín Brito as a course project for Programming III (PUCE, 2026). The fixes in v1.0.0 (password hashing, date handling, budget editing) were written with Claude Code as a coding assistant.
+Built by Efraín Brito as a course project for Programming III (PUCE, 2026). The fixes in v1.0.0 (password hashing, date handling, budget editing, system bar insets, login progress) were written with Claude Code as a coding assistant.
