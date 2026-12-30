@@ -16,9 +16,14 @@ import com.pennytracker.models.Usuario;
 import com.pennytracker.utils.SessionManager;
 
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RegisterActivity extends AppCompatActivity {
 
+    // El hash de la contraseña es costoso: se calcula fuera del hilo principal
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private Button btnRegister;
     private EditText etNombre;
     private EditText etApellido;
     private EditText etEdad;
@@ -42,11 +47,17 @@ public class RegisterActivity extends AppCompatActivity {
         etEdad = findViewById(R.id.etEdad);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
-        Button btnRegister = findViewById(R.id.btnRegister);
+        btnRegister = findViewById(R.id.btnRegister);
         TextView tvGoLogin = findViewById(R.id.tvGoLogin);
 
         btnRegister.setOnClickListener(v -> register());
         tvGoLogin.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onDestroy() {
+        executor.shutdown();
+        super.onDestroy();
     }
 
     private void register() {
@@ -76,16 +87,24 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         Usuario usuario = new Usuario(nombre, apellido, email, password, edad);
-        long userId = usuarioDAO.insert(usuario);
-        if (userId == -1) {
-            Toast.makeText(this, "No se pudo registrar el usuario", Toast.LENGTH_SHORT).show();
+        btnRegister.setEnabled(false);
+        executor.execute(() -> {
+            long userId = usuarioDAO.insert(usuario);
+            if (userId != -1) {
+                categoriaDAO.insertDefaults((int) userId);
+            }
+            runOnUiThread(() -> onRegisterResult(userId));
+        });
+    }
+
+    private void onRegisterResult(long userId) {
+        if (isFinishing() || isDestroyed()) {
             return;
         }
 
-        categoriaDAO.insertDefaults((int) userId);
-        Usuario usuarioRegistrado = usuarioDAO.login(email, password);
-        if (usuarioRegistrado == null) {
-            Toast.makeText(this, "Usuario creado, pero no se pudo iniciar sesion", Toast.LENGTH_SHORT).show();
+        btnRegister.setEnabled(true);
+        if (userId == -1) {
+            Toast.makeText(this, "No se pudo registrar el usuario", Toast.LENGTH_SHORT).show();
             return;
         }
 

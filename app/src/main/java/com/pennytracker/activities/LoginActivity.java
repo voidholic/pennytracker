@@ -15,9 +15,14 @@ import com.pennytracker.models.Usuario;
 import com.pennytracker.utils.SessionManager;
 
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class LoginActivity extends AppCompatActivity {
 
+    // El hash de la contraseña es costoso: se calcula fuera del hilo principal
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private Button btnLogin;
     private EditText etEmail;
     private EditText etPassword;
     private UsuarioDAO usuarioDAO;
@@ -38,12 +43,18 @@ public class LoginActivity extends AppCompatActivity {
 
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
-        Button btnLogin = findViewById(R.id.btnLogin);
+        btnLogin = findViewById(R.id.btnLogin);
         TextView tvGoRegister = findViewById(R.id.tvGoRegister);
 
         btnLogin.setOnClickListener(v -> login());
         tvGoRegister.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
+    }
+
+    @Override
+    protected void onDestroy() {
+        executor.shutdown();
+        super.onDestroy();
     }
 
     private void login() {
@@ -55,7 +66,19 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        Usuario usuario = usuarioDAO.login(email, password);
+        btnLogin.setEnabled(false);
+        executor.execute(() -> {
+            Usuario usuario = usuarioDAO.login(email, password);
+            runOnUiThread(() -> onLoginResult(usuario));
+        });
+    }
+
+    private void onLoginResult(Usuario usuario) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        btnLogin.setEnabled(true);
         if (usuario == null) {
             Toast.makeText(this, "Credenciales incorrectas", Toast.LENGTH_SHORT).show();
             return;
