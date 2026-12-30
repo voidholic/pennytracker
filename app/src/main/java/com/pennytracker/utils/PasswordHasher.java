@@ -20,10 +20,10 @@ import javax.crypto.spec.SecretKeySpec;
 public final class PasswordHasher {
 
     /**
-     * Chosen to keep a login typically under one second of hashing (see the README).
-     * Each hash stores its own count, so hashes made with another value keep working.
+     * OWASP's recommendation for PBKDF2-HMAC-SHA256. Each hash stores its own count, so hashes
+     * made with fewer iterations keep working and are upgraded at the next login.
      */
-    static final int ITERATIONS = 500_000;
+    static final int ITERATIONS = 600_000;
 
     private static final String ALGORITHM = "HmacSHA256";
     private static final String PREFIX = "pbkdf2_sha256";

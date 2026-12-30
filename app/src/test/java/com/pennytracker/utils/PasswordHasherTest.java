@@ -92,11 +92,12 @@ public class PasswordHasherTest {
     }
 
     @Test
-    public void hashWithMoreIterationsStillWorksAndIsKept() {
-        String stored = PasswordHasher.hash(PASSWORD, 600_000);
+    public void migration_500kHashStillWorksAndIsUpgraded() {
+        String stored = PasswordHasher.hash(PASSWORD, 500_000);
 
         assertTrue(PasswordHasher.verify(PASSWORD, stored));
-        assertFalse(PasswordHasher.needsRehash(stored));
+        assertTrue(PasswordHasher.needsRehash(stored));
+        assertFalse(PasswordHasher.needsRehash(PasswordHasher.hash(PASSWORD)));
     }
 
     private static byte[] utf8(String text) {
