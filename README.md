@@ -72,7 +72,6 @@ On Windows, use `gradlew.bat`. Gradle runs on Java 21 and downloads it if it is 
 
 ## Known limitations
 
-- On Android 15 and later, screen titles can overlap the status bar.
 - The database is not encrypted; it relies on Android's app sandbox.
 - UI text is written directly in the layouts, so the app is not ready for translation.
 
